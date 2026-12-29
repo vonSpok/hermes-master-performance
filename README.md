@@ -4,7 +4,7 @@ HMP is a local Hermes Agent plugin using the public `hermes_sdk` API. It include
 
 ## Local installation
 
-Requires Hermes Agent 1.1.0 with its public plugin SDK. Inspect the source and verify the archive SHA-256 before enabling executable code. Place the `hmp` directory under the trusted profile's `$HERMES_HOME/plugins/`, with `plugin.yaml` beside `__init__.py`. Enable it with `hermes -p NAME plugins enable hmp`, check `hermes -p NAME plugins list`, and verify tools in a new session. Explicit profile tool restrictions still apply. Disable with `hermes -p NAME plugins disable hmp`. For upgrade or rollback, finish outstanding work, disable the plugin, preserve the old folder outside `plugins`, replace the entire folder, re-enable and verify. Removing the disabled folder uninstalls it. Process-local state is lost on reload. No license is supplied.
+Requires Hermes Agent 1.1.0 with its public plugin SDK. Inspect the source and verify the archive SHA-256 before enabling executable code. Place the `hmp` directory under the trusted profile's `$HERMES_HOME/plugins/`, with `plugin.yaml` beside `__init__.py`. Enable it with `hermes -p NAME plugins enable hmp`, check `hermes -p NAME plugins list`, and verify tools in a new session. Explicit profile tool restrictions still apply. Disable with `hermes -p NAME plugins disable hmp`. For upgrade or rollback, finish outstanding work, disable the plugin, preserve the old folder outside `plugins`, replace the entire folder, re-enable and verify. Removing the disabled folder uninstalls it. Process-local state is lost on reload.
 
 ## Tools
 
@@ -26,3 +26,7 @@ Python needs no third-party analyzer. Automatic JS/TS analysis requires operator
 The plugin adds `hmp.context` to the system prompt and counts selected `post_tool_call` events. It makes no network calls and sends no telemetry. No credentials are needed. Optional PHP and Node parsers run local subprocesses with source on stdin and a restricted environment; use only trusted executables and parser modules. They are not a sandbox. Do not configure these variables if you do not want subprocesses. Hermes and the configured model provider can still process or retain tool inputs and results.
 
 From the repository root with the Hermes SDK available: `python -B -m unittest discover -s tests -v`. Verify the manifest with `hermes plugins manifest . --check` and the plugin with `hermes plugins validate . --require-sdk`.
+
+## License
+
+[MIT](LICENSE) © 2026 vonSpok.
