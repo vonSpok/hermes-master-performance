@@ -1,6 +1,7 @@
 """Static, conservative indexing of an approved source snapshot; see README.md."""
 import ast
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -75,7 +76,7 @@ def _slice(source, metadata, symbol):
         if more == needed:
             break
         needed = more
-    lines = source.splitlines(keepends=True)
+    lines = list(io.StringIO(source, newline=''))
     for name, start, end, _ in nodes:
         if name not in needed:
             for i in range(start - 1, end):
@@ -83,7 +84,7 @@ def _slice(source, metadata, symbol):
     return ''.join(lines)
 
 
-def prepare(root, entry, cache, symbol=None, cap=7000):
+def prepare(root, entry, cache, symbol=None, cap=7000, *, adaptive=False):
     parsed = 0
     revision = ''
     try:
@@ -103,8 +104,9 @@ def prepare(root, entry, cache, symbol=None, cap=7000):
             files, visited = {}, set()
             total = 0
             hashes={}
+            full_entry = None
             def visit(key):
-                nonlocal parsed, total
+                nonlocal parsed, total, full_entry
                 if key in visited:
                     return
                 if len(visited) >= 32:
@@ -127,6 +129,8 @@ def prepare(root, entry, cache, symbol=None, cap=7000):
                     parsed += 1
                     conn.execute('INSERT OR REPLACE INTO source VALUES (?,?,?,?,?)', (str(root), key, _VERSION, digest, json.dumps(metadata)))
                 files[key] = _slice(source, metadata, symbol if key == entry else None)
+                if adaptive and symbol and key == entry:
+                    full_entry = source
                 def module_path(module):
                     stem = module.replace('.', '/')
                     matches = [name for name in (stem + '.py', stem + '/__init__.py') if _safe(root, name, True)]
@@ -161,12 +165,26 @@ def prepare(root, entry, cache, symbol=None, cap=7000):
                         if child:
                             visit(child)
             visit(entry)
-            encoded = json.dumps(files, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf8')
+            def encode():
+                return json.dumps(files, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf8')
+            encoded = encode()
+            saved = 0
+            if full_entry is not None and full_entry != files[entry]:
+                sliced, files[entry] = files[entry], full_entry
+                full = encode()
+                delta = len(full) - len(encoded)
+                if delta >= 128 and delta * 4 >= len(full):
+                    files[entry], saved = sliced, delta
+                else:
+                    encoded = full
             if len(encoded) > cap:
                 raise ValueError('output size')
             revision = _hash(encoded+json.dumps(hashes,sort_keys=True).encode())
             conn.commit()
-            return {'files': files, 'revision': revision, 'parsed': parsed, 'route': 'pack'}
+            result = {'files': files, 'revision': revision, 'parsed': parsed, 'route': 'pack'}
+            if adaptive:
+                result['saved_bytes'] = saved
+            return result
         finally:
             conn.close()
     except (ValueError, OSError, SyntaxError, UnicodeError, sqlite3.Error, RecursionError, TypeError, KeyError, AttributeError):

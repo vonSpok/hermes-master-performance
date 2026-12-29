@@ -1,9 +1,9 @@
 name: hmp
-version: "10.2.0"
+version: "10.3.0"
 author: vonSpok
 repository: https://github.com/vonSpok/hermes-master-performance
 requires_hermes: ">=1.1.0"
-description: Hermes Master Performance — local dependency-aware context and batch validation
+description: Hermes Master Performance — adaptive local context and batch drafts requiring independent QA
 provides_tools:
   - context_stats
   - finish_context_batch
