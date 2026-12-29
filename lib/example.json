@@ -1,0 +1,10 @@
+{
+  "dispatch_cost": 1,
+  "tasks": [
+    {"id": "fast", "duration": 1, "deps": []},
+    {"id": "slow", "duration": 5, "deps": []},
+    {"id": "successor", "duration": 7, "deps": ["fast"]},
+    {"id": "qa", "kind": "qa", "duration": 1, "deps": ["slow", "successor"]}
+  ],
+  "groups": [["fast", "slow"]]
+}

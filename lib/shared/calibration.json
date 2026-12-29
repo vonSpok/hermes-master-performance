@@ -1,0 +1,49 @@
+{
+  "median_ratio": 0.7559441690731038,
+  "route": "pack",
+  "rows": [
+    {
+      "i": 0,
+      "pack_ok": true,
+      "pack_wall": 37.87375499999325,
+      "read_ok": true,
+      "read_wall": 75.64013169999816
+    },
+    {
+      "i": 1,
+      "pack_ok": true,
+      "pack_wall": 48.40512879999005,
+      "read_ok": true,
+      "read_wall": 80.44567780000216
+    },
+    {
+      "i": 2,
+      "pack_ok": true,
+      "pack_wall": 46.11416910000844,
+      "read_ok": true,
+      "read_wall": 50.66509270000097
+    },
+    {
+      "i": 3,
+      "pack_ok": true,
+      "pack_wall": 33.71706049999921,
+      "read_ok": true,
+      "read_wall": 63.04306900000665
+    },
+    {
+      "i": 4,
+      "pack_ok": true,
+      "pack_wall": 65.87699900000007,
+      "read_ok": true,
+      "read_wall": 67.36905690000276
+    },
+    {
+      "i": 5,
+      "pack_ok": true,
+      "pack_wall": 62.83774210000411,
+      "read_ok": true,
+      "read_wall": 40.738545599990175
+    }
+  ],
+  "source": "stage8/main/*-{6,8}.json"
+}
