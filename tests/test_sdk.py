@@ -65,6 +65,7 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(request['properties'].get('symbol', {}).get('type'), 'string')
         self.assertIn('snapshot', request['properties']['jobs']['description'])
         self.assertIn('finish_context_batch', tool.description)
+        self.assertIn('strict receipt only', request['properties']['jobs']['description'].lower())
 
     def test_oversize_return_consumes_recognized_ticket(self):
         services = FakeServices(session_id='oversize')
@@ -155,7 +156,7 @@ class SDKTests(unittest.TestCase):
             self.assertEqual(stats['read_calls'], 1)
             self.assertEqual(stats['validated_batches'], 1)
             self.assertNotIn('private', str(stats))
-            self.assertEqual(stats['plugin'], '10.3.0')
+            self.assertEqual(stats['plugin'], '10.5.0')
 
     def test_legacy_adapter_batch_return_shape_is_preserved(self):
         services = FakeServices(session_id='adapters')
