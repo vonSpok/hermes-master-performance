@@ -35,6 +35,21 @@ class Project(unittest.TestCase):
             self.assertFalse(self.fire(**change))
         (self.root / 'fee.py').write_bytes(b'price=20\n')
         self.assertFalse(self.fire())
+    def test_skip_unneeded_sources_before_io(self):
+        from unittest.mock import patch
+        for q in ('Review main.py without reading source files',
+                  'Implement a spec for main.py. Do not use the snapshot.',
+                  'Проверь описание main.py без исходников',
+                  'Fix main.py in snapshot: other', 'Test main.py snapshot=`demo2`',
+                  'Review main.py snapshot demo.old', 'Fix main.py snapshot demo and snapshot: other'):
+            with self.subTest(q=q), patch.object(hmp.core, 'local') as read:
+                self.assertFalse(self.fire(user_message=q))
+                read.assert_not_called()
+        self.assertIn('price=19', self.fire(user_message='Fix main.py in snapshot: `demo`.'))
+        child = dict(session_id='kid', parent_session_id='root', platform='subagent')
+        self.assertFalse(self.fire(**child, user_message='QA main.py without source code'))
+        self.assertTrue(self.fire(**child, user_message='QA main.py'))
+
     def test_child(self):
         child = dict(session_id='kid',parent_session_id='root',platform='subagent',user_message='QA main.py')
         self.assertFalse(self.fire(**child))

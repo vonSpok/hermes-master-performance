@@ -12,6 +12,14 @@ from . import hmp10 as core
 INTENT = re.compile(r'\b(implement|review|fix|debug|refactor|test|исправ\w*|реализ\w*|провер\w*|доработ\w*)\b', re.I)
 NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]{0,63}\.py')
 MARK = 'HMP pinned sources: '
+NO_SOURCE = re.compile(
+    r"\b(?:without(?:\s+(?:using|reading|loading|opening))?|(?:do not|don't|never)\s+"
+    r"(?:use|read|load|open|include|attach|inspect))\s+(?:(?:any|the|project)\s+){0,2}"
+    r"(?:sources?|snapshot|files?|code)\b|\b(?:без\s+(?:чтения\s+)?|не\s+"
+    r"(?:читай\w*|используй\w*|открывай\w*|загружай\w*)\s+)(?:исходник\w*|исходн\w*\s+код\w*|файл\w*|код\w*|сним\w*)\b", re.I)
+SELECTOR = re.compile(
+    r"(?:\s*[:=]\s*|\s+)(?P<quote>[`'\"]?)(?P<id>[a-zA-Z0-9_-]{1,64})(?P=quote)"
+    r"(?=$|[\s,;!?)]|\.(?:\s|$))")
 
 
 def policy(spec):
@@ -37,7 +45,14 @@ def relevant(q, p):
         return False
     if not re.search(r'(?<![\w./\\:-])'+re.escape(p['entry'])+r'(?![\w/\\:-]|\.\w)',q):
         return False
-    return all(s == p['snapshot'] for s in re.findall(r'\bsnapshot\s+([\w-]+)',q,re.I))
+    if NO_SOURCE.search(q):
+        return False
+    # Ambiguous or conflicting selectors must not pick a similarly named snapshot.
+    for marker in re.finditer(r'\b(?:snapshot|снимок|снимке|снимка)\b', q, re.I):
+        name = SELECTOR.match(q, marker.end())
+        if not name or name['id'] != p['snapshot']:
+            return False
+    return True
 
 
 def collect(home, p, deadline):

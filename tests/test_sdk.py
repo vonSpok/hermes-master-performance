@@ -156,7 +156,7 @@ class SDKTests(unittest.TestCase):
             self.assertEqual(stats['read_calls'], 1)
             self.assertEqual(stats['validated_batches'], 1)
             self.assertNotIn('private', str(stats))
-            self.assertEqual(stats['plugin'], '10.5.0')
+            self.assertEqual(stats['plugin'], '10.6.0')
 
     def test_legacy_adapter_batch_return_shape_is_preserved(self):
         services = FakeServices(session_id='adapters')
